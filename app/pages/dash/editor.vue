@@ -32,21 +32,17 @@ const save = async (payload: JEventSave) => {
 </script>
 
 <template>
-  <UContainer class="py-6 space-y-6">
-    <UPageHeader
-      :description="`editor: ${data?.id ?? '-'}`"
-    />
-
+  <main>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       <UCard
         :ui="{ body: 'p-0' }"
-        class="overflow-hidden"
+        title="Editor"
+        :description="`editor: ${data?.id ?? '-'}`"
       >
         <JEditor
           v-if="data"
           :id="data.id"
           v-model="content"
-          class="h-128"
           @save="save"
         />
       </UCard>
@@ -55,10 +51,8 @@ const save = async (payload: JEventSave) => {
         :ui="{ body: 'p-0' }"
         class="overflow-hidden"
       >
-        <pre
-          class="p-4 text-xs font-mono text-muted-foreground bg-muted/50 overflow-auto h-96 whitespace-pre-wrap break-words"
-        >{{ content }}</pre>
+        <pre class="p-4 bg-muted/50 rounded-md">{{ content }}</pre>
       </UCard>
     </div>
-  </UContainer>
+  </main>
 </template>

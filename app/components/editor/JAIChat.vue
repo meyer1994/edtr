@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { NodeViewWrapper, type NodeViewProps } from '@tiptap/vue-3'
-import type { UIMessage } from 'ai'
-import { uuidv7 } from 'uuidv7'
+import { NodeViewWrapper, type NodeViewProps } from '@tiptap/vue-3';
+import type { UIMessage } from 'ai';
+import { uuidv7 } from 'uuidv7';
 
 const { $trpc } = useNuxtApp()
 const props = defineProps<NodeViewProps>()
@@ -29,7 +29,7 @@ const { execute: send, status } = useAsyncData(async () => {
 
 <template>
   <NodeViewWrapper>
-    <div class="space-y-3 p-2 hover:bg-muted rounded-md">
+    <div class="p-2 bg-muted/50 rounded-md hover:bg-muted/70 transition-colors">
       <UChatMessages
         :compact="true"
         :loading="status === 'pending'"
@@ -40,7 +40,7 @@ const { execute: send, status } = useAsyncData(async () => {
             : status === 'error' ? 'error'
               : 'submitted'"
         :messages="messages"
-        class="h-96 overflow-y-auto p-2"
+        class="h-min-32 h-max-96 overflow-y-auto p-2"
       />
 
       <UChatPrompt

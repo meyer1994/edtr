@@ -10,11 +10,13 @@ const { data, error } = useAsyncData(`ai-${props.node.attrs.aiId}`,
 
 <template>
   <NodeViewWrapper>
-    <UIcon
-      name="i-lucide-wand-sparkles"
-      class="text-primary mr-2"
-    />
-    <span>{{ data?.response ?? '-' }}</span>
-    <span v-if="error">{{ error }}</span>
+    <div class="rounded-md bg-muted/50 p-2 hover:bg-muted/70 transition-colors">
+      <UIcon
+        name="i-lucide-wand-sparkles"
+        class="text-primary mr-2"
+      />
+      <span>{{ data?.response ?? '-' }}</span>
+      <span v-if="error">{{ error }}</span>
+    </div>
   </NodeViewWrapper>
 </template>
