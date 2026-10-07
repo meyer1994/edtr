@@ -8,7 +8,10 @@
 	"main": "./.output/server/index.mjs",
 	"compatibility_date": "2026-09-20",
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
 	},
 	"upload_source_maps": true,
 	"compatibility_flags": [
@@ -25,14 +28,15 @@
 		{
 			"binding": "DB",
 			"database_name": "edtr",
-			"migrations_dir": "./server/db/migrations",
-			"database_id": "ea5c3dae-38a6-4717-a351-52b5bf6a3b08"
+			"database_id": "ea5c3dae-38a6-4717-a351-52b5bf6a3b08",
+			"migrations_dir": "./server/db/migrations"
 		}
 	],
 	"r2_buckets": [
 		{
+			"binding": "FILES",
 			"bucket_name": "edtr",
-			"binding": "FILES"
+			"remote": true,
 		}
 	],
 	"ai": {
