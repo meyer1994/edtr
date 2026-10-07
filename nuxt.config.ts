@@ -50,6 +50,14 @@ export default defineNuxtConfig({
         '@nuxt/ui > prosemirror-model',
         '@nuxt/ui > prosemirror-view',
         '@nuxt/ui > prosemirror-gapcursor',
+        // TipTap dependencies
+        '@tiptap/core',
+        '@tiptap/vue-3',
+        '@tiptap/extension-collaboration',
+        // Yjs
+        'yjs',
+        // extra
+        'uuidv7',
       ],
     },
   },

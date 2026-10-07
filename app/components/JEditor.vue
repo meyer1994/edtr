@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { EditorMentionMenuItem, EditorSuggestionMenuItem, EditorToolbarItem } from '@nuxt/ui'
 import { Extension, type JSONContent, type KeyboardShortcutCommand } from '@tiptap/core'
+import { Collaboration } from '@tiptap/extension-collaboration'
 import { defineEmits, defineModel, defineProps } from 'vue'
+import { WebsocketProvider } from 'y-websocket'
+import * as Y from 'yjs'
 import {
   JAi,
   JAiChat,
@@ -134,6 +137,12 @@ const mentions: EditorMentionMenuItem[] = [
   },
 ]
 
+const doc = new Y.Doc()
+const url = useRequestURL()
+
+const ws = new WebsocketProvider(`ws://${url.host}/api/ws`, props.id, doc)
+ws.on('status', s => console.log('status', s))
+
 // extensions
 const extensions = [
   JImage,
@@ -164,6 +173,9 @@ const extensions = [
       }
     },
   }),
+
+  // collaboration
+  Collaboration.configure({ document: doc }),
 ]
 
 const aicommands: EditorSuggestionMenuItem[][] = [
