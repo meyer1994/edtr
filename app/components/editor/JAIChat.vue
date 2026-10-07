@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { NodeViewWrapper, type NodeViewProps } from '@tiptap/vue-3';
-import type { UIMessage } from 'ai';
-import { uuidv7 } from 'uuidv7';
+import { NodeViewWrapper, type NodeViewProps } from '@tiptap/vue-3'
+import type { UIMessage } from 'ai'
+import { uuidv7 } from 'uuidv7'
 
 const { $trpc } = useNuxtApp()
 const props = defineProps<NodeViewProps>()
