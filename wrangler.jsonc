@@ -43,12 +43,29 @@
 		"binding": "AI",
 		"remote": true,
 	},
+	// needed by nitros cloudflare_durable preset
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "$DurableObject",
+				"class_name": "$DurableObject",
+			},
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"$DurableObject",
+			]
+		}
+	],
 	/**
 	 * Static Assets
 	 * https://developers.cloudflare.com/workers/static-assets/binding/
 	 */
 	"assets": {
 		"directory": "./.output/public/",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
 	}
 }

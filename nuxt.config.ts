@@ -22,7 +22,11 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-09-20',
 
   nitro: {
-    preset: 'cloudflare_module',
+    preset: 'cloudflare_durable',
+
+    experimental: {
+      websocket: true,
+    },
 
     cloudflare: {
       deployConfig: true,
