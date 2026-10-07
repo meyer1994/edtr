@@ -11,6 +11,8 @@ import JImageUploadNode from './JImageUpload.vue'
 import JPdfNode from './JPdf.client.vue'
 import JPdfUploadNode from './JPdfUpload.vue'
 import JPlaceholderNode from './JPlaceholder.vue'
+import JVideoNode from './JVideo.vue'
+import JVideoUploadNode from './JVideoUpload.vue'
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -31,6 +33,12 @@ declare module '@tiptap/core' {
     }
     jPdf: {
       insertJPdf: (options: { pdfId: string }) => ReturnType
+    }
+    jVideoUpload: {
+      insertJVideoUpload: () => ReturnType
+    }
+    jVideo: {
+      insertJVideo: (options: { videoId: string }) => ReturnType
     }
     jPlaceholder: {
       insertJPlaceholder: () => ReturnType
@@ -208,6 +216,60 @@ export const JPdf = Node.create({
     return {
       insertJPdf: ({ pdfId }: { pdfId: string }) => ({ commands }: CommandProps) => {
         return commands.insertContent({ type: this.name, attrs: { pdfId } })
+      },
+    }
+  },
+})
+
+export const JVideoUpload = Node.create({
+  name: 'jVideoUpload',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return {}
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-type="j-video-upload"]' }]
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { 'data-type': 'j-video-upload' })]
+  },
+  addNodeView(): NodeViewRenderer {
+    return VueNodeViewRenderer(JVideoUploadNode)
+  },
+  addCommands() {
+    return {
+      insertJVideoUpload: () => ({ commands }: CommandProps) => {
+        return commands.insertContent({ type: this.name })
+      },
+    }
+  },
+})
+
+export const JVideo = Node.create({
+  name: 'jVideo',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      videoId: { default: null as string | null },
+    }
+  },
+  parseHTML() {
+    return [{ tag: 'video[data-type="j-video"]' }]
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['video', mergeAttributes(HTMLAttributes, { 'data-type': 'j-video' })]
+  },
+  addNodeView(): NodeViewRenderer {
+    return VueNodeViewRenderer(JVideoNode)
+  },
+  addCommands() {
+    return {
+      insertJVideo: ({ videoId }: { videoId: string }) => ({ commands }: CommandProps) => {
+        return commands.insertContent({ type: this.name, attrs: { videoId } })
       },
     }
   },

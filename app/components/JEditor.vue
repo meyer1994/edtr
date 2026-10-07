@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EditorMentionMenuItem, EditorSuggestionMenuItem, EditorToolbarItem } from '@nuxt/ui'
 import { Extension, type JSONContent, type KeyboardShortcutCommand } from '@tiptap/core'
+import { defineEmits, defineModel, defineProps } from 'vue'
 import {
   JAi,
   JAiChat,
@@ -13,6 +14,8 @@ import {
   JPdf,
   JPdfUpload,
   JPlaceholder,
+  JVideo,
+  JVideoUpload,
 } from '~/components/editor/extensions'
 import { Handlers } from '~/components/editor/handler'
 
@@ -57,6 +60,7 @@ const itemsLeft: EditorToolbarItem<typeof Handlers>[][] = [
     { kind: 'jImageUpload', icon: 'i-lucide-image', tooltip: { text: 'Image' } },
     { kind: 'jAudioUpload', icon: 'i-lucide-audio-lines', tooltip: { text: 'Audio' } },
     { kind: 'jPdfUpload', icon: 'i-lucide-file-text', tooltip: { text: 'PDF' } },
+    { kind: 'jVideoUpload', icon: 'i-lucide-video', tooltip: { text: 'Video' } },
     { kind: 'jPlaceholder', icon: 'i-lucide-square-dashed', tooltip: { text: 'Placeholder' } },
     { kind: 'jAiChat', icon: 'i-lucide-bot', tooltip: { text: 'AI Chat' } },
   ],
@@ -100,6 +104,7 @@ const commands: EditorSuggestionMenuItem[][] = [
     { kind: 'jAudioUpload', label: 'Audio', icon: 'i-lucide-audio-lines' },
     { kind: 'jImageUpload', label: 'Image', icon: 'i-lucide-image' },
     { kind: 'jPdfUpload', label: 'PDF', icon: 'i-lucide-file-text' },
+    { kind: 'jVideoUpload', label: 'Video', icon: 'i-lucide-video' },
     { kind: 'jPlaceholder', label: 'Placeholder', icon: 'i-lucide-square-dashed' },
     { kind: 'jAiChat', label: 'AI Chat', icon: 'i-lucide-bot' },
   ],
@@ -138,6 +143,8 @@ const extensions = [
   JPdf,
   JPdfUpload,
   JPlaceholder,
+  JVideo,
+  JVideoUpload,
   JAiChat,
   JAi,
   JAiInput,

@@ -52,4 +52,10 @@ export const Handlers = {
     isActive: (editor: Editor) => editor.isActive('jPdfUpload'),
     isDisabled: undefined,
   },
+  jVideoUpload: {
+    canExecute: (editor: Editor) => editor.can().insertContent({ type: 'jVideoUpload' }),
+    execute: (editor: Editor) => editor.chain().focus().insertContent({ type: 'jVideoUpload' }),
+    isActive: (editor: Editor) => editor.isActive('jVideoUpload'),
+    isDisabled: undefined,
+  },
 } as const
