@@ -8,7 +8,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
-    "clean": "rm -rf .output .wrangler .nuxt node_modules",
+    "clean": "rm -rf .output .wrangler .nuxt node_modules .playwright-mcp",
     "preview": "nuxt preview",
     "generate": "nuxt generate",
     "postinstall": "nuxt prepare",
