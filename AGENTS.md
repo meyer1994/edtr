@@ -1,8 +1,8 @@
 # Edtr Agent Guide
 
-Vue 3 + Nuxt 4 + tRPC app on Cloudflare Workers (D1 + R2). Built around a
-TipTap editor with custom nodes, Workers AI, chat, and file uploads. No auth,
-no pages: the editor is rendered directly from `app/app.vue`.
+Vue 3 + Nuxt 4 + tRPC app on Cloudflare Workers (D1 + R2). Built around a TipTap
+editor with custom nodes, Workers AI, chat, and file uploads. No auth, no pages:
+the editor is rendered directly from `app/app.vue`.
 
 ## Agent working style
 
@@ -13,8 +13,9 @@ architecture.
 - **Copy nearby examples first.** For TipTap nodes, start from peers under
   `app/components/editor/` (`JPlaceholder.vue`, `JImage.vue`, `JAudio.vue`,
   `JPdf.client.vue`, `JAI.vue`, `JAIChat.vue`, `JAIInput.vue`, plus the
-  `J*Upload.vue` insert nodes, `JResizeHandles.vue`), along with the matching bits in
-  `extensions.ts`, `handler.ts`, and the toolbar/command lists in `JEditor.vue`.
+  `J*Upload.vue` insert nodes, `JResizeHandles.vue`), along with the matching
+  bits in `extensions.ts`, `handler.ts`, and the toolbar/command lists in
+  `JEditor.vue`.
 - **Minimal surface area.** Add the Vue file, register the
   extension/handler/toolbar item if needed, and stop. Do not refactor unrelated
   files, introduce abstractions, or redesign patterns unless asked.
@@ -29,8 +30,10 @@ architecture.
 - **Frontend**: Vue 3, Nuxt 4, Nuxt UI, VueUse, TipTap
 - **Backend**: tRPC, Drizzle ORM, H3
 - **DB**: Cloudflare D1 (SQLite)
-- **Files**: S3-compatible storage — SeaweedFS in dev, R2 in prod (`server/lib/files.ts`)
-- **AI**: Workers AI via `createAI` (`agents/models/ai-sdk`) + Vercel AI SDK (`server/lib/ai.ts`)
+- **Files**: S3-compatible storage — SeaweedFS in dev, R2 in prod
+  (`server/lib/files.ts`)
+- **AI**: Workers AI via `createAI` (`agents/models/ai-sdk`) + Vercel AI SDK
+  (`server/lib/ai.ts`)
 - **Package Manager**: pnpm
 
 ## Structure
@@ -136,10 +139,10 @@ pnpm cf:deploy                   # wrangler --cwd .output deploy
 
 ### Local secrets
 
-Use `.env` for Nuxt/`nuxt dev` — `NUXT_FILES_*` (S3 endpoint, bucket and
-creds) live there. In dev, files go through the S3 client to
-`NUXT_FILES_ENDPOINT`; in prod through the `FILES` R2 binding, with signed URLs
-built against `NUXT_FILES_ENDPOINT`/`NUXT_FILES_BUCKET`.
+Use `.env` for Nuxt/`nuxt dev` — `NUXT_FILES_*` (S3 endpoint, bucket and creds)
+live there. In dev, files go through the S3 client to `NUXT_FILES_ENDPOINT`; in
+prod through the `FILES` R2 binding, with signed URLs built against
+`NUXT_FILES_ENDPOINT`/`NUXT_FILES_BUCKET`.
 
 ---
 
@@ -178,12 +181,12 @@ export const TContent = sqliteTable('content',
 
 Notes:
 
-- IDs default to `uuidv7()`; audit `created_at`/`updated_at` via
-  `timestamp_ms` + SQL defaults.
+- IDs default to `uuidv7()`; audit `created_at`/`updated_at` via `timestamp_ms`
+  + SQL defaults.
 - `content` is keyed on composite `(id, createdAt)` — `editor.update` inserts a
   new revision, `editor.get` returns the latest via `orderBy desc + limit(1)`.
-- Other tables: `ai_query` (ai.ask results), `chat_message` (keyed on
-  `(chatId, id)`).
+- Other tables: `ai_query` (ai.ask results), `chat_message` (keyed on `(chatId,
+  id)`).
 
 ### Queries
 
@@ -205,8 +208,8 @@ Procedures live in `server/trpc/index.ts`. Context is built in
 
 ### Router structure
 
-Features are grouped in nested routers; every procedure runs through the
-logger middleware via `baseProcedure`.
+Features are grouped in nested routers; every procedure runs through the logger
+middleware via `baseProcedure`.
 
 ```typescript
 import { TRPCError } from '@trpc/server'
@@ -290,17 +293,18 @@ await $trpc.files.create.mutate(form)
 
 ## Editor (TipTap)
 
-`app/components/JEditor.vue` wraps Nuxt UI `UEditor` with custom block nodes.
-To add a new node, mirror an existing `J*` peer end-to-end:
+`app/components/JEditor.vue` wraps Nuxt UI `UEditor` with custom block nodes. To
+add a new node, mirror an existing `J*` peer end-to-end:
 
-1. **Node view** — `app/components/editor/JXxx.vue`: `defineProps<NodeViewProps>()`,
-   render inside `<NodeViewWrapper>`, fetch data with `useAsyncData` (e.g.
-   `JImage.vue` resolves its `imageId` attr through `$trpc.files.get`).
-2. **Extension** — `app/components/editor/extensions.ts`:
-   `Node.create({ name: 'jXxx', group: 'block', atom: true, draggable: true })`
-   with attrs, `parseHTML`/`renderHTML` (`data-type` hooks), a
-   `VueNodeViewRenderer` node view, and an `insertJXxx` command registered in
-   the `declare module '@tiptap/core'` Commands interface.
+1. **Node view** — `app/components/editor/JXxx.vue`:
+   `defineProps<NodeViewProps>()`, render inside `<NodeViewWrapper>`, fetch data
+   with `useAsyncData` (e.g. `JImage.vue` resolves its `imageId` attr through
+   `$trpc.files.get`).
+2. **Extension** — `app/components/editor/extensions.ts`: `Node.create({ name:
+   'jXxx', group: 'block', atom: true, draggable: true })` with attrs,
+   `parseHTML`/`renderHTML` (`data-type` hooks), a `VueNodeViewRenderer` node
+   view, and an `insertJXxx` command registered in the `declare module
+   '@tiptap/core'` Commands interface.
 3. **Toolbar handler** — `app/components/editor/handler.ts`: add a `jXxx` entry
    with `canExecute` / `execute` / `isActive`.
 4. **Wire into the UI** — `JEditor.vue`: import the extension, add it to the
@@ -310,12 +314,98 @@ To add a new node, mirror an existing `J*` peer end-to-end:
    `Mod-Shift-Enter`); `app/app.vue` saves via `editor.update` and updates
    `?id=`.
 
+### Example: `jCounter`
+
+A block that stores a `count` attr and increments it on click.
+
+`app/components/editor/JCounter.vue`:
+
+```vue
+<script setup lang="ts">
+import { NodeViewWrapper, type NodeViewProps } from '@tiptap/vue-3'
+
+const props = defineProps<NodeViewProps>()
+const inc = () => props.updateAttributes({ count: props.node.attrs.count + 1 })
+</script>
+
+<template>
+  <NodeViewWrapper>
+    <UButton
+      icon="i-lucide-plus"
+      :label="`Count: ${node.attrs.count}`"
+      contenteditable="false"
+      @click="inc"
+    />
+  </NodeViewWrapper>
+</template>
+```
+
+`extensions.ts`:
+
+```typescript
+import JCounterNode from './JCounter.vue'
+
+declare module '@tiptap/core' {
+  interface Commands<ReturnType> {
+    // ...
+    jCounter: {
+      insertJCounter: () => ReturnType
+    }
+  }
+}
+
+export const JCounter = Node.create({
+  name: 'jCounter',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      count: { default: 0 },
+    }
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-type="j-counter"]' }]
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { 'data-type': 'j-counter' })]
+  },
+  addNodeView(): NodeViewRenderer {
+    return VueNodeViewRenderer(JCounterNode)
+  },
+  addCommands() {
+    return {
+      insertJCounter: () => ({ commands }: CommandProps) =>
+        commands.insertContent({ type: this.name }),
+    }
+  },
+})
+```
+
+`handler.ts`:
+
+```typescript
+jCounter: {
+  canExecute: (editor: Editor) => editor.can().insertContent({ type: 'jCounter' }),
+  execute: (editor: Editor) => editor.chain().focus().insertContent({ type: 'jCounter' }),
+  isActive: (editor: Editor) => editor.isActive('jCounter'),
+},
+```
+
+`JEditor.vue`: import `JCounter` from `~/components/editor/extensions`, add it
+to `extensions`, then add a toolbar item and/or slash command:
+
+```typescript
+{ kind: 'jCounter', icon: 'i-lucide-plus', tooltip: { text: 'Counter' } }   // itemsLeft
+{ kind: 'jCounter', label: 'Counter', icon: 'i-lucide-plus' }               // commands
+```
+
 Notes:
 
 - J* components in `components/editor/` must be **imported explicitly** inside
   other J* components (Nuxt auto-registers them as `EditorJXxx`).
-- **Resizing** — media nodes (`jImage`, `jVideo`, `jPdf`) store `width`
-  (and `height` for PDF) attrs; the view uses `useNodeResize(props)` plus
+- **Resizing** — media nodes (`jImage`, `jVideo`, `jPdf`) store `width` (and
+  `height` for PDF) attrs; the view uses `useNodeResize(props)` plus
   `<JResizeHandles>` inside a `group relative` wrapper.
 - **Drop/paste** — `JImageDrop`, `JAudioDrop`, `JVideoDrop`, `JPdfDrop` upload
   matching files and insert the J* node; JEditor passes them an `upload` fn.
@@ -394,6 +484,7 @@ const emits = defineEmits<{ submit: [e: Schema] }>()
 - [tRPC](https://trpc.io/docs) · [tRPC-Nuxt](https://trpc-nuxt.pages.dev/setup/)
 - [Drizzle ORM](https://orm.drizzle.team/docs/overview) · [Cloudflare
   D1](https://developers.cloudflare.com/d1/)
-- [TipTap](https://tiptap.dev/docs) · [Workers AI](https://developers.cloudflare.com/workers-ai/)
+- [TipTap](https://tiptap.dev/docs) · [Workers
+  AI](https://developers.cloudflare.com/workers-ai/)
 - [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/commands/)
 - [SeaweedFS](https://github.com/seaweedfs/seaweedfs/wiki)

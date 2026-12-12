@@ -3,9 +3,9 @@
 A TipTap block editor built with Nuxt 4 + Nuxt UI + tRPC on Cloudflare Workers
 (D1 + R2 + Workers AI).
 
-The editor lives at `/` (`app/app.vue`): opening it without `?id=` creates a
-new document; `?id=<id>` loads the latest revision. Save with the toolbar button
-or `Mod-Shift-Enter`. Images, audio, video and PDFs can be inserted from the
+The editor lives at `/` (`app/app.vue`): opening it without `?id=` creates a new
+document; `?id=<id>` loads the latest revision. Save with the toolbar button or
+`Mod-Shift-Enter`. Images, audio, video and PDFs can be inserted from the
 toolbar or dropped/pasted into the editor, and media blocks are resizable.
 
 ## Endpoints
