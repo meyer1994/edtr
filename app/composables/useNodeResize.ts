@@ -18,29 +18,28 @@ export const useNodeResize = (props: NodeViewProps, opts: { height?: boolean } =
     height: opts.height && size.value.height ? `${size.value.height}px` : undefined,
   }))
 
+  let start = { x: 0, y: 0, w: 0, h: 0 }
+
   const onResizeStart = (e: PointerEvent) => {
     if (!el.value) return
-    const startX = e.clientX
-    const startY = e.clientY
-    const startW = el.value.offsetWidth
-    const startH = el.value.offsetHeight
+    start = { x: e.clientX, y: e.clientY, w: el.value.offsetWidth, h: el.value.offsetHeight }
     resizing.value = true
-
-    const move = (ev: PointerEvent) => {
-      size.value = {
-        width: Math.max(80, Math.round(startW + ev.clientX - startX)),
-        height: opts.height ? Math.max(80, Math.round(startH + ev.clientY - startY)) : null,
-      }
-    }
-    const up = () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      resizing.value = false
-      props.updateAttributes(opts.height ? size.value : { width: size.value.width })
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
   }
+
+  // registered once in setup; removed automatically when the node view unmounts
+  useEventListener(window, 'pointermove', (e: PointerEvent) => {
+    if (!resizing.value) return
+    size.value = {
+      width: Math.max(80, Math.round(start.w + e.clientX - start.x)),
+      height: opts.height ? Math.max(80, Math.round(start.h + e.clientY - start.y)) : null,
+    }
+  })
+
+  useEventListener(window, 'pointerup', () => {
+    if (!resizing.value) return
+    resizing.value = false
+    props.updateAttributes(opts.height ? size.value : { width: size.value.width })
+  })
 
   return { el, style, resizing, onResizeStart }
 }
