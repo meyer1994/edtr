@@ -81,7 +81,7 @@ editor.create    mutation  creates a content row
 editor.get       query     latest revision of a content id
 editor.update    mutation  upsert content JSON (new revision)
 chat.list        query     messages for a chatId
-chat.ask         mutation  persist user msg -> Workers AI reply (GLM) -> persist
+chat.ask         mutation  persist user msg -> Workers AI reply (DeepSeek V4.1 Flash) -> persist
 chat.append      mutation  insert a raw message
 chat.clear       mutation  delete messages for a chatId
 ai.ask           mutation  Workers AI textgen (DeepSeek V4.1 Flash), persisted to ai_query
@@ -241,7 +241,7 @@ export const appRouter = createTRPCRouter({
 - All routes use `baseProcedure` (public; there is no auth)
 - Context: `ctx.event`, `ctx.db`, `ctx.files`, `ctx.ai`
 - AI calls use `generateText` with `ctx.ai('<model-id>')`, e.g.
-  `ctx.ai('@cf/zai-org/glm-5.3-flash')`
+  `ctx.ai('@cf/deepseek-ai/deepseek-v4.1-flash-1017')`
 
 ---
 
