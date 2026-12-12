@@ -30,7 +30,16 @@ const { execute: send, status } = useAsyncData(async () => {
 <template>
   <NodeViewWrapper>
     <div class="p-2 bg-muted/50 rounded-md hover:bg-muted/70 transition-colors">
+      <UEmpty
+        v-if="!messages.length"
+        icon="i-lucide-bot"
+        title="Ask me anything"
+        description="Messages in this chat are saved with the document."
+        size="sm"
+        variant="naked"
+      />
       <UChatMessages
+        v-else
         :compact="true"
         :loading="status === 'pending'"
         :auto-scroll="true"
