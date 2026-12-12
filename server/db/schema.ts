@@ -3,8 +3,6 @@ import { desc, sql } from 'drizzle-orm'
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { uuidv7 } from 'uuidv7'
 
-export * from './auth'
-
 export const TContent = sqliteTable('content',
   {
     id: text('id')

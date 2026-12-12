@@ -14,10 +14,6 @@
 		}
 	},
 	"upload_source_maps": true,
-	"compatibility_flags": [
-		// needed for better-auth to work on cloudflare workers
-		"global_fetch_strictly_public"
-	],
 	/**
 	 * Bindings
 	 * Bindings allow your Worker to interact with resources on the Cloudflare Developer Platform, including
@@ -43,23 +39,6 @@
 		"binding": "AI",
 		"remote": true,
 	},
-	// needed by nitros cloudflare_durable preset
-	"durable_objects": {
-		"bindings": [
-			{
-				"name": "$DurableObject",
-				"class_name": "$DurableObject",
-			},
-		]
-	},
-	"migrations": [
-		{
-			"tag": "v1",
-			"new_sqlite_classes": [
-				"$DurableObject",
-			]
-		}
-	],
 	/**
 	 * Static Assets
 	 * https://developers.cloudflare.com/workers/static-assets/binding/
