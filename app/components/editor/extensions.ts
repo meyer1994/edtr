@@ -89,6 +89,7 @@ export const JImage = Node.create({
   addAttributes() {
     return {
       imageId: { default: null as string | null },
+      width: { default: null as number | null },
     }
   },
   parseHTML() {
@@ -201,6 +202,8 @@ export const JPdf = Node.create({
   addAttributes() {
     return {
       pdfId: { default: null as string | null },
+      width: { default: null as number | null },
+      height: { default: null as number | null },
     }
   },
   parseHTML() {
@@ -255,6 +258,7 @@ export const JVideo = Node.create({
   addAttributes() {
     return {
       videoId: { default: null as string | null },
+      width: { default: null as number | null },
     }
   },
   parseHTML() {
