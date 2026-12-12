@@ -4,7 +4,8 @@ import { appRouter, type AppRouter } from '~~/server/trpc'
 
 // SSR: call the router in-process instead of fetching our own URL over HTTP
 export default defineNuxtPlugin(() => {
-  const event = useRequestEvent()!
+  const event = useRequestEvent()
+  if (!event) throw new Error('No event found')
 
   const trpc = createTRPCClient({
     router: routerType<AppRouter>(),
