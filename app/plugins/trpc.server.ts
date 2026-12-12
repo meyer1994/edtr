@@ -8,7 +8,12 @@ export default defineNuxtPlugin(() => {
 
   const trpc = createTRPCClient({
     router: routerType<AppRouter>(),
-    links: [localLink({ router: appRouter, createContext: () => createTRPCContext(event) })],
+    links: [
+      localLink({
+        router: appRouter,
+        createContext: () => createTRPCContext(event),
+      }),
+    ],
   })
   return { provide: { trpc } }
 })
