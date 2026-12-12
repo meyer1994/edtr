@@ -2,45 +2,27 @@
   "mcpServers": {
     "nuxt-ui": {
       "type": "http",
-      "url": "https://ui.nuxt.com/mcp",
-      "directTools": [
-        "get-component",
-        "get-example",
-        "get-template",
-        "list-examples",
-        "search-components",
-        "search-documentation",
-        "read_components",
-        "read_examples"
-      ]
+      "url": "https://ui.nuxt.com/mcp"
     },
     "nuxt": {
       "type": "http",
-      "url": "https://nuxt.com/mcp",
-      "directTools": [
-        "get-documentation-page",
-        "list-documentation-pages"
-      ]
+      "url": "https://nuxt.com/mcp"
     },
     "trpc-nuxt": {
       "type": "http",
-      "url": "https://gitmcp.io/wobsoriano/trpc-nuxt",
-      "directTools": true
+      "url": "https://gitmcp.io/wobsoriano/trpc-nuxt"
     },
     "better-auth": {
       "type": "http",
-      "url": "https://gitmcp.io/better-auth/better-auth",
-      "directTools": true
+      "url": "https://gitmcp.io/better-auth/better-auth"
     },
     "drizzle-orm": {
       "type": "http",
-      "url": "https://gitmcp.io/drizzle-team/drizzle-orm",
-      "directTools": true
+      "url": "https://gitmcp.io/drizzle-team/drizzle-orm"
     },
     "vueuse": {
       "type": "http",
-      "url": "https://gitmcp.io/vueuse/vueuse",
-      "directTools": true
+      "url": "https://gitmcp.io/vueuse/vueuse"
     },
     "playwright": {
       "command": "pnpx",
@@ -48,8 +30,7 @@
         "@playwright/mcp@latest",
         "--browser",
         "firefox"
-      ],
-      "directTools": true
+      ]
     }
   }
 }
