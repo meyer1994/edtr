@@ -134,7 +134,7 @@ export const appRouter = createTRPCRouter({
       .input(z.object({ prompt: z.string().min(1) }))
       .mutation(async ({ ctx, input }) => {
         const result = await generateText({
-          model: ctx.ai('@cf/zai-org/glm-5.3-flash'),
+          model: ctx.ai('@cf/deepseek-ai/deepseek-v4.1-flash-1017'),
           instructions: 'You are a helpful assistant. Keep answers concise.',
           prompt: input.prompt,
         })
