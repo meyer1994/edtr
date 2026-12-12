@@ -1,7 +1,8 @@
 # Edtr Agent Guide
 
 Vue 3 + Nuxt 4 + tRPC app on Cloudflare Workers (D1 + R2). Built around a
-TipTap editor with custom nodes, Workers AI, chat, and file uploads.
+TipTap editor with custom nodes, Workers AI, chat, and file uploads. No auth,
+no pages: the editor is rendered directly from `app/app.vue`.
 
 ## Agent working style
 
@@ -12,7 +13,7 @@ architecture.
 - **Copy nearby examples first.** For TipTap nodes, start from peers under
   `app/components/editor/` (`JPlaceholder.vue`, `JImage.vue`, `JAudio.vue`,
   `JPdf.client.vue`, `JAI.vue`, `JAIChat.vue`, `JAIInput.vue`, plus the
-  `J*Upload.vue` insert nodes), along with the matching bits in
+  `J*Upload.vue` insert nodes, `JResizeHandles.vue`), along with the matching bits in
   `extensions.ts`, `handler.ts`, and the toolbar/command lists in `JEditor.vue`.
 - **Minimal surface area.** Add the Vue file, register the
   extension/handler/toolbar item if needed, and stop. Do not refactor unrelated
@@ -27,30 +28,28 @@ architecture.
 
 - **Frontend**: Vue 3, Nuxt 4, Nuxt UI, VueUse, TipTap
 - **Backend**: tRPC, Drizzle ORM, H3
-- **Auth**: Better Auth (email/password)
 - **DB**: Cloudflare D1 (SQLite)
-- **Files**: S3-compatible storage — MinIO in dev, R2 in prod (`server/lib/files.ts`)
-- **AI**: Workers AI via `workers-ai-provider` + Vercel AI SDK (`server/lib/ai.ts`)
+- **Files**: S3-compatible storage — SeaweedFS in dev, R2 in prod (`server/lib/files.ts`)
+- **AI**: Workers AI via `createAI` (`agents/models/ai-sdk`) + Vercel AI SDK (`server/lib/ai.ts`)
 - **Package Manager**: pnpm
 
 ## Structure
 
 ```
 ├── app/                      # Frontend (Vue/Nuxt)
+│   ├── app.vue               # the only page: loads/creates content + JEditor
 │   ├── components/
 │   │   ├── JEditor.vue       # UEditor wrapper: toolbar, commands, mentions
 │   │   └── editor/           # J* node views + extensions.ts + handler.ts
-│   ├── pages/                # routes (/, /signin, /profile, /dash/*)
-│   └── plugins/              # auth.ts, trpc.ts
+│   ├── composables/          # useNodeResize.ts (drag-to-resize node views)
+│   └── plugins/              # trpc.ts
 ├── server/
-│   ├── api/
-│   │   ├── auth/[...all].ts  # Better Auth handler
-│   │   └── trpc/[trpc].ts    # tRPC endpoint
-│   ├── db/                   # schema.ts, auth.ts, migrations/
-│   ├── lib/                  # auth.ts, ai.ts, drizzle.ts, files.ts, trpc.ts
+│   ├── api/trpc/[trpc].ts    # tRPC endpoint
+│   ├── db/                   # schema.ts, migrations/
+│   ├── lib/                  # ai.ts, drizzle.ts, files.ts, trpc.ts
 │   └── trpc/                 # appRouter (index.ts)
 ├── shared/                   # wrangler.d.ts, env.d.ts
-├── auth.config.ts            # Better Auth CLI config
+├── docker-compose.yml        # SeaweedFS (S3 on :9000, bucket edtr)
 ├── drizzle.config.ts
 └── wrangler.jsonc            # D1 (edtr) + R2 (edtr) + AI bindings
 ```
@@ -58,34 +57,31 @@ architecture.
 ## Pages
 
 ```text
-/                 Landing
-/signin           Sign in / sign up
-/profile          Current user session
-/dash             Dashboard layout
-/dash/editor      TipTap editor (create/get/update JSON content)
-/dash/files       File upload / list / delete
+/                 Editor (app/app.vue). No ?id= creates a new document;
+                  ?id=<id> loads the latest revision.
 ```
 
 ## Endpoints
 
 ```text
-/api/auth/*       Better Auth
 /api/trpc         tRPC
 ```
 
 ### tRPC procedures
 
-All current procedures use `baseProcedure` (public — no session required).
+All procedures use `baseProcedure` (public).
 
 ```text
+ping             query     'pong'
+health           query     status + timestamp
 editor.create    mutation  creates a content row
 editor.get       query     latest revision of a content id
 editor.update    mutation  upsert content JSON (new revision)
 chat.list        query     messages for a chatId
-chat.ask         mutation  persist user msg -> Workers AI reply -> persist
+chat.ask         mutation  persist user msg -> Workers AI reply (GLM) -> persist
 chat.append      mutation  insert a raw message
 chat.clear       mutation  delete messages for a chatId
-ai.ask           mutation  Workers AI textgen, persisted to ai_query
+ai.ask           mutation  Workers AI textgen (DeepSeek V4.1 Flash), persisted to ai_query
 ai.get           query     persisted ai_query row
 files.create     mutation  upload (FormData, max 10MB)
 files.get        query     file meta + signed URL
@@ -102,7 +98,7 @@ files.delete     mutation  delete file
 ```bash
 pnpm install
 cp -v .env.example .env
-docker compose up -d   # starts MinIO (localhost:9000) for local file uploads
+docker compose up -d   # starts SeaweedFS (S3 on localhost:9000, bucket edtr)
 pnpm db:migrate -- --local
 pnpm dev              # Nuxt dev server (localhost:3000)
 pnpm build            # production build
@@ -110,7 +106,7 @@ pnpm preview          # preview production build locally
 pnpm typecheck        # TypeScript type check
 pnpm lint             # ESLint
 pnpm lint:fix         # auto-fix lint issues
-pnpm clean            # remove .output .wrangler .nuxt node_modules
+pnpm clean            # remove .output .wrangler .nuxt node_modules .playwright-mcp
 ```
 
 ### Database (Drizzle + Wrangler D1)
@@ -118,7 +114,7 @@ pnpm clean            # remove .output .wrangler .nuxt node_modules
 D1 database name is `edtr`.
 
 ```bash
-pnpm db:generate                 # Better Auth schema (auth:generate) + drizzle migration
+pnpm db:generate                 # drizzle migration from schema.ts
 pnpm db:migrate -- --local       # apply migrations to local D1
 pnpm db:migrate -- --remote      # apply migrations to remote D1
 
@@ -140,12 +136,10 @@ pnpm cf:deploy                   # wrangler --cwd .output deploy
 
 ### Local secrets
 
-Use `.env` for Nuxt/`nuxt dev` — `BETTER_AUTH_*` and `NUXT_FILES_*` (MinIO
-creds) live there. For Wrangler-only runs, create `.dev.vars` (gitignored):
-
-```bash
-BETTER_AUTH_SECRET=my-local-secret
-```
+Use `.env` for Nuxt/`nuxt dev` — `NUXT_FILES_*` (S3 endpoint, bucket and
+creds) live there. In dev, files go through the S3 client to
+`NUXT_FILES_ENDPOINT`; in prod through the `FILES` R2 binding, with signed URLs
+built against `NUXT_FILES_ENDPOINT`/`NUXT_FILES_BUCKET`.
 
 ---
 
@@ -188,8 +182,8 @@ Notes:
   `timestamp_ms` + SQL defaults.
 - `content` is keyed on composite `(id, createdAt)` — `editor.update` inserts a
   new revision, `editor.get` returns the latest via `orderBy desc + limit(1)`.
-- Auth tables live in `server/db/auth.ts` (generated via `pnpm auth:generate`)
-  and are re-exported from `server/db/schema.ts`.
+- Other tables: `ai_query` (ai.ask results), `chat_message` (keyed on
+  `(chatId, id)`).
 
 ### Queries
 
@@ -212,7 +206,7 @@ Procedures live in `server/trpc/index.ts`. Context is built in
 ### Router structure
 
 Features are grouped in nested routers; every procedure runs through the
-logger middleware and is public unless it uses `protectedProcedure`.
+logger middleware via `baseProcedure`.
 
 ```typescript
 import { TRPCError } from '@trpc/server'
@@ -241,9 +235,8 @@ export const appRouter = createTRPCRouter({
 - Always validate input with Zod
 - Skip try/catch — keep routes simple
 - Throw `TRPCError` for not-found / internal errors
-- Current routes use `baseProcedure` (public); use `protectedProcedure` for
-  anything that needs `ctx.session`
-- Context: `ctx.db`, `ctx.files`, `ctx.ai`, `ctx.auth`, `ctx.session`
+- All routes use `baseProcedure` (public; there is no auth)
+- Context: `ctx.event`, `ctx.db`, `ctx.files`, `ctx.ai`
 - AI calls use `generateText` with `ctx.ai('<model-id>')`, e.g.
   `ctx.ai('@cf/zai-org/glm-5.3-flash')`
 
@@ -314,8 +307,19 @@ To add a new node, mirror an existing `J*` peer end-to-end:
    `extensions` array, and add a toolbar item (`itemsLeft`) and/or a suggestion
    command (`commands`, or `aicommands` for AI nodes).
 5. **Persist** — JEditor emits `save` with `{ id, content }` (also bound to
-   `Mod-Shift-Enter`); `dash/editor.vue` saves via `editor.update` and previews
-   the live JSON next to the editor.
+   `Mod-Shift-Enter`); `app/app.vue` saves via `editor.update` and updates
+   `?id=`.
+
+Notes:
+
+- J* components in `components/editor/` must be **imported explicitly** inside
+  other J* components (Nuxt auto-registers them as `EditorJXxx`).
+- **Resizing** — media nodes (`jImage`, `jVideo`, `jPdf`) store `width`
+  (and `height` for PDF) attrs; the view uses `useNodeResize(props)` plus
+  `<JResizeHandles>` inside a `group relative` wrapper.
+- **Drop/paste** — `JImageDrop`, `JAudioDrop`, `JVideoDrop`, `JPdfDrop` upload
+  matching files and insert the J* node; JEditor passes them an `upload` fn.
+- UEditor's built-in image node is disabled (`:image="false"`); use `jImage`.
 
 ---
 
@@ -324,7 +328,8 @@ To add a new node, mirror an existing `J*` peer end-to-end:
 ### Data Flow
 
 **Fetch at page level, pass down via props, emit events up.** Child components
-must not call the API.
+must not call the API — except TipTap node views (`J*.vue`), which fetch their
+own data via `$trpc`.
 
 ### Form Components
 
@@ -391,4 +396,4 @@ const emits = defineEmits<{ submit: [e: Schema] }>()
   D1](https://developers.cloudflare.com/d1/)
 - [TipTap](https://tiptap.dev/docs) · [Workers AI](https://developers.cloudflare.com/workers-ai/)
 - [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/commands/)
-- [Better Auth](https://www.better-auth.com/docs)
+- [SeaweedFS](https://github.com/seaweedfs/seaweedfs/wiki)
