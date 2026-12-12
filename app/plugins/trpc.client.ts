@@ -2,19 +2,17 @@ import { createTRPCClient, httpBatchLink, httpLink, isNonJsonSerializable, split
 import { loggerLink } from '@trpc/client/links/loggerLink'
 import type { AppRouter } from '~~/server/trpc'
 
+// browser: call /api/trpc over HTTP
 export default defineNuxtPlugin(() => {
-  const headers = useRequestHeaders()
-  const url = useRequestURL()
-
   const links = []
-  if (import.meta.dev && !import.meta.server) links.push(loggerLink())
+  if (import.meta.dev) links.push(loggerLink())
 
   // enables form uploads via trpc
   links.push(
     splitLink({
       condition: op => isNonJsonSerializable(op.input),
-      true: httpLink({ url: `${url.origin}/api/trpc`, headers }),
-      false: httpBatchLink({ url: `${url.origin}/api/trpc`, headers }),
+      true: httpLink({ url: '/api/trpc' }),
+      false: httpBatchLink({ url: '/api/trpc' }),
     }),
   )
 
