@@ -6,14 +6,18 @@ import {
   JAiChat,
   JAiInput,
   JAudio,
+  JAudioDrop,
   JAudioUpload,
   JGlobalAttrs,
   JImage,
+  JImageDrop,
   JImageUpload,
   JPdf,
+  JPdfDrop,
   JPdfUpload,
   JPlaceholder,
   JVideo,
+  JVideoDrop,
   JVideoUpload,
 } from '~/components/editor/extensions'
 import { Handlers } from '~/components/editor/handler'
@@ -25,6 +29,13 @@ const model = defineModel<JSONContent>({ required: true })
 export type JEventSave = { id: string, content: JSONContent }
 type Emits = { (e: 'save', payload: JEventSave): void }
 const emit = defineEmits<Emits>()
+
+const { $trpc } = useNuxtApp()
+const upload = async (file: File) => {
+  const form = new FormData()
+  form.append('file', file)
+  return await $trpc.files.create.mutate(form)
+}
 
 // left toolbar items
 const itemsLeft: EditorToolbarItem<typeof Handlers>[][] = [
@@ -149,6 +160,10 @@ const extensions = [
   JAiInput,
 
   JGlobalAttrs({ id: props.id }),
+  JImageDrop(upload),
+  JAudioDrop(upload),
+  JVideoDrop(upload),
+  JPdfDrop(upload),
 
   // custom keymap
   Extension.create({

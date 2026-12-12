@@ -1,5 +1,6 @@
 import type { CommandProps, NodeViewRenderer } from '@tiptap/core'
 import { Extension, Node, mergeAttributes } from '@tiptap/core'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
 import JAINode from './JAI.vue'
 import JAIChatNode from './JAIChat.vue'
@@ -391,5 +392,171 @@ export const JGlobalAttrs = (attrs: Attrs) => Extension.create({
   name: 'jGlobalAttrs',
   addGlobalAttributes() {
     return [{ types: 'nodes', attributes: { id: { default: attrs.id } } }]
+  },
+})
+
+type Upload = (file: File) => Promise<{ id: string }>
+
+// uploads dropped/pasted image files and inserts a jImage node; ignores other
+// files, and only claims the event when every file is image so other *Drop
+// extensions still see mixed drops
+export const JImageDrop = (upload: Upload) => Extension.create({
+  name: 'jImageDrop',
+  addProseMirrorPlugins() {
+    const editor = this.editor
+
+    const insert = (all: File[], pos?: number) => {
+      const files = all.filter(f => f.type.startsWith('image/'))
+      for (const file of files) {
+        upload(file).then(({ id }) => {
+          const content = { type: 'jImage', attrs: { imageId: id } }
+          if (pos === undefined) editor.chain().focus().insertContent(content).run()
+          else editor.chain().focus().insertContentAt(pos, content).run()
+        }).catch(console.error)
+      }
+      return files.length > 0 && files.length === all.length
+    }
+
+    return [
+      new Plugin({
+        key: new PluginKey('jImageDrop'),
+        props: {
+          handleDrop: (view, event) => {
+            const files = Array.from(event.dataTransfer?.files ?? [])
+            if (!files.length) return false
+            const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
+            return insert(files, pos)
+          },
+          handlePaste: (_view, event) => {
+            const files = Array.from(event.clipboardData?.files ?? [])
+            if (!files.length) return false
+            return insert(files)
+          },
+        },
+      }),
+    ]
+  },
+})
+
+// uploads dropped/pasted audio files and inserts a jAudio node; ignores other
+// files, and only claims the event when every file is audio so other *Drop
+// extensions still see mixed drops
+export const JAudioDrop = (upload: Upload) => Extension.create({
+  name: 'jAudioDrop',
+  addProseMirrorPlugins() {
+    const editor = this.editor
+
+    const insert = (all: File[], pos?: number) => {
+      const files = all.filter(f => f.type.startsWith('audio/'))
+      for (const file of files) {
+        upload(file).then(({ id }) => {
+          const content = { type: 'jAudio', attrs: { audioId: id } }
+          if (pos === undefined) editor.chain().focus().insertContent(content).run()
+          else editor.chain().focus().insertContentAt(pos, content).run()
+        }).catch(console.error)
+      }
+      return files.length > 0 && files.length === all.length
+    }
+
+    return [
+      new Plugin({
+        key: new PluginKey('jAudioDrop'),
+        props: {
+          handleDrop: (view, event) => {
+            const files = Array.from(event.dataTransfer?.files ?? [])
+            if (!files.length) return false
+            const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
+            return insert(files, pos)
+          },
+          handlePaste: (_view, event) => {
+            const files = Array.from(event.clipboardData?.files ?? [])
+            if (!files.length) return false
+            return insert(files)
+          },
+        },
+      }),
+    ]
+  },
+})
+
+// uploads dropped/pasted video files and inserts a jVideo node; ignores other
+// files, and only claims the event when every file is video so other *Drop
+// extensions still see mixed drops
+export const JVideoDrop = (upload: Upload) => Extension.create({
+  name: 'jVideoDrop',
+  addProseMirrorPlugins() {
+    const editor = this.editor
+
+    const insert = (all: File[], pos?: number) => {
+      const files = all.filter(f => f.type.startsWith('video/'))
+      for (const file of files) {
+        upload(file).then(({ id }) => {
+          const content = { type: 'jVideo', attrs: { videoId: id } }
+          if (pos === undefined) editor.chain().focus().insertContent(content).run()
+          else editor.chain().focus().insertContentAt(pos, content).run()
+        }).catch(console.error)
+      }
+      return files.length > 0 && files.length === all.length
+    }
+
+    return [
+      new Plugin({
+        key: new PluginKey('jVideoDrop'),
+        props: {
+          handleDrop: (view, event) => {
+            const files = Array.from(event.dataTransfer?.files ?? [])
+            if (!files.length) return false
+            const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
+            return insert(files, pos)
+          },
+          handlePaste: (_view, event) => {
+            const files = Array.from(event.clipboardData?.files ?? [])
+            if (!files.length) return false
+            return insert(files)
+          },
+        },
+      }),
+    ]
+  },
+})
+
+// uploads dropped/pasted PDF files and inserts a jPdf node; ignores other
+// files, and only claims the event when every file is PDF so other *Drop
+// extensions still see mixed drops
+export const JPdfDrop = (upload: Upload) => Extension.create({
+  name: 'jPdfDrop',
+  addProseMirrorPlugins() {
+    const editor = this.editor
+
+    const insert = (all: File[], pos?: number) => {
+      const files = all.filter(f => f.type === 'application/pdf')
+      for (const file of files) {
+        upload(file).then(({ id }) => {
+          const content = { type: 'jPdf', attrs: { pdfId: id } }
+          if (pos === undefined) editor.chain().focus().insertContent(content).run()
+          else editor.chain().focus().insertContentAt(pos, content).run()
+        }).catch(console.error)
+      }
+      return files.length > 0 && files.length === all.length
+    }
+
+    return [
+      new Plugin({
+        key: new PluginKey('jPdfDrop'),
+        props: {
+          handleDrop: (view, event) => {
+            const files = Array.from(event.dataTransfer?.files ?? [])
+            if (!files.length) return false
+            const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
+            return insert(files, pos)
+          },
+          handlePaste: (_view, event) => {
+            const files = Array.from(event.clipboardData?.files ?? [])
+            if (!files.length) return false
+            return insert(files)
+          },
+        },
+      }),
+    ]
   },
 })
