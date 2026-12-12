@@ -39,9 +39,13 @@ const upload = async (file: File) => {
 
 // left toolbar items
 const itemsLeft: EditorToolbarItem<typeof Handlers>[][] = [
+  // text
   [
-    { kind: 'undo', icon: 'i-lucide-undo', tooltip: { text: 'Undo' } },
-    { kind: 'redo', icon: 'i-lucide-redo', tooltip: { text: 'Redo' } },
+    { kind: 'mark', mark: 'bold', icon: 'i-lucide-bold', tooltip: { text: 'Bold' } },
+    { kind: 'mark', mark: 'italic', icon: 'i-lucide-italic', tooltip: { text: 'Italic' } },
+    { kind: 'mark', mark: 'underline', icon: 'i-lucide-underline', tooltip: { text: 'Underline' } },
+    { kind: 'mark', mark: 'strike', icon: 'i-lucide-strikethrough', tooltip: { text: 'Strikethrough' } },
+    { kind: 'mark', mark: 'code', icon: 'i-lucide-code', tooltip: { text: 'Code' } },
   ],
   [
     {
@@ -66,20 +70,23 @@ const itemsLeft: EditorToolbarItem<typeof Handlers>[][] = [
     { kind: 'blockquote', icon: 'i-lucide-text-quote', tooltip: { text: 'Blockquote' } },
     { kind: 'codeBlock', icon: 'i-lucide-square-code', tooltip: { text: 'Code Block' } },
   ],
+  // history
+  [
+    { kind: 'undo', icon: 'i-lucide-undo', tooltip: { text: 'Undo' } },
+    { kind: 'redo', icon: 'i-lucide-redo', tooltip: { text: 'Redo' } },
+  ],
+  // files
   [
     { kind: 'jImageUpload', icon: 'i-lucide-image', tooltip: { text: 'Image' } },
     { kind: 'jAudioUpload', icon: 'i-lucide-audio-lines', tooltip: { text: 'Audio' } },
     { kind: 'jPdfUpload', icon: 'i-lucide-file-text', tooltip: { text: 'PDF' } },
     { kind: 'jVideoUpload', icon: 'i-lucide-video', tooltip: { text: 'Video' } },
     { kind: 'jPlaceholder', icon: 'i-lucide-square-dashed', tooltip: { text: 'Placeholder' } },
-    { kind: 'jAiChat', icon: 'i-lucide-bot', tooltip: { text: 'AI Chat' } },
   ],
+  // ai
   [
-    { kind: 'mark', mark: 'bold', icon: 'i-lucide-bold', tooltip: { text: 'Bold' } },
-    { kind: 'mark', mark: 'italic', icon: 'i-lucide-italic', tooltip: { text: 'Italic' } },
-    { kind: 'mark', mark: 'underline', icon: 'i-lucide-underline', tooltip: { text: 'Underline' } },
-    { kind: 'mark', mark: 'strike', icon: 'i-lucide-strikethrough', tooltip: { text: 'Strikethrough' } },
-    { kind: 'mark', mark: 'code', icon: 'i-lucide-code', tooltip: { text: 'Code' } },
+    { kind: 'jAiChat', icon: 'i-lucide-bot', tooltip: { text: 'AI Chat' } },
+    { kind: 'jAiInput', icon: 'i-lucide-wand-sparkles', tooltip: { text: 'AI Prompt' } },
   ],
 ]
 
@@ -196,21 +203,23 @@ const aicommands: EditorSuggestionMenuItem[][] = [
     content-type="json"
     :image="false"
     placeholder="/ for commands, ! for ai"
-    :ui="{ content: 'py-4' }"
+    :ui="{ content: 'py-4', base: 'px-4' }"
     :extensions="extensions"
     :handlers="Handlers"
     class="prose dark:prose-invert bg-default"
   >
-    <div class="flex items-center justify-between">
+    <div class="sticky top-0 z-10 flex items-center gap-2 bg-default/90 px-2 py-1 backdrop-blur sm:p-0">
+      <!-- scrolls horizontally on narrow screens; save stays pinned on the right -->
       <UEditorToolbar
         :editor="editor"
         :items="itemsLeft"
-        class="overflow-x-auto"
+        class="min-w-0 flex-1 overflow-x-auto"
       />
 
       <UEditorToolbar
         :editor="editor"
         :items="itemsRight"
+        class="shrink-0"
       />
     </div>
 

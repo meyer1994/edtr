@@ -23,19 +23,19 @@ const visible = computed(() => props.selected || props.resizing)
   >
     <!-- right edge -->
     <div
-      class="pointer-events-auto absolute top-1/2 -right-1.5 h-10 max-h-[50%] w-3 -translate-y-1/2 cursor-ew-resize rounded-full border-2 border-default bg-primary shadow-md hover:scale-110 transition-transform"
+      class="touch-none pointer-events-auto absolute top-1/2 -right-1.5 h-10 max-h-[50%] w-3 -translate-y-1/2 cursor-ew-resize rounded-full border-2 border-default bg-primary shadow-md hover:scale-110 transition-transform"
       @pointerdown.prevent.stop="e => emit('start', e, 'x')"
     />
 
     <template v-if="height">
       <!-- bottom edge -->
       <div
-        class="pointer-events-auto absolute -bottom-1.5 left-1/2 h-3 w-10 max-w-[50%] -translate-x-1/2 cursor-ns-resize rounded-full border-2 border-default bg-primary shadow-md hover:scale-110 transition-transform"
+        class="touch-none pointer-events-auto absolute -bottom-1.5 left-1/2 h-3 w-10 max-w-[50%] -translate-x-1/2 cursor-ns-resize rounded-full border-2 border-default bg-primary shadow-md hover:scale-110 transition-transform"
         @pointerdown.prevent.stop="e => emit('start', e, 'y')"
       />
       <!-- corner -->
       <div
-        class="pointer-events-auto absolute -right-1.5 -bottom-1.5 size-3.5 cursor-nwse-resize rounded-full border-2 border-default bg-primary shadow-md hover:scale-125 transition-transform"
+        class="touch-none pointer-events-auto absolute -right-1.5 -bottom-1.5 size-3.5 cursor-nwse-resize rounded-full border-2 border-default bg-primary shadow-md hover:scale-125 transition-transform"
         @pointerdown.prevent.stop="e => emit('start', e, 'xy')"
       />
     </template>
