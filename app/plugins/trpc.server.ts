@@ -1,4 +1,4 @@
-import { createTRPCClient, localLink } from '@trpc/client'
+import { createTRPCClient, localLink, routerType } from '@trpc/client'
 import { createTRPCContext } from '~~/server/lib/trpc'
 import { appRouter, type AppRouter } from '~~/server/trpc'
 
@@ -6,7 +6,8 @@ import { appRouter, type AppRouter } from '~~/server/trpc'
 export default defineNuxtPlugin(() => {
   const event = useRequestEvent()!
 
-  const trpc = createTRPCClient<AppRouter>({
+  const trpc = createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [localLink({ router: appRouter, createContext: () => createTRPCContext(event) })],
   })
   return { provide: { trpc } }

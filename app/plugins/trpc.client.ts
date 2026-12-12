@@ -1,4 +1,4 @@
-import { createTRPCClient, httpBatchLink, httpLink, isNonJsonSerializable, splitLink } from '@trpc/client'
+import { createTRPCClient, httpBatchLink, httpLink, isNonJsonSerializable, routerType, splitLink } from '@trpc/client'
 import { loggerLink } from '@trpc/client/links/loggerLink'
 import type { AppRouter } from '~~/server/trpc'
 
@@ -16,6 +16,6 @@ export default defineNuxtPlugin(() => {
     }),
   )
 
-  const trpc = createTRPCClient<AppRouter>({ links })
+  const trpc = createTRPCClient({ router: routerType<AppRouter>(), links })
   return { provide: { trpc } }
 })
