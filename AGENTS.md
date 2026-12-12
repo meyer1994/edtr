@@ -1,4 +1,4 @@
-# Flower Agent Guide
+# Edtr Agent Guide
 
 Vue 3 + Nuxt 4 + tRPC app on Cloudflare Workers (D1 + R2). Built around a
 TipTap editor with custom nodes, Workers AI, chat, and file uploads.

@@ -1,4 +1,4 @@
-# flower
+# edtr
 
 Vue 3 + Nuxt 4 + tRPC app on Cloudflare Workers (D1 + R2).
 

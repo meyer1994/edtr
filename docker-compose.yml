@@ -7,5 +7,5 @@ services:
     environment:
       AWS_ACCESS_KEY_ID: minioadmin
       AWS_SECRET_ACCESS_KEY: minioadmin
-      S3_BUCKET: flower # created on first start
+      S3_BUCKET: edtr # created on first start
     command: mini -dir=/data -s3.port=9000
