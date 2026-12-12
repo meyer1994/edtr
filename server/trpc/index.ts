@@ -7,15 +7,6 @@ import { TAiQuery, TChatMessage, TContent } from '../db/schema'
 import { baseProcedure, createTRPCRouter } from '../lib/trpc'
 
 export const appRouter = createTRPCRouter({
-  ping: baseProcedure
-    .query(() => 'pong'),
-
-  health: baseProcedure
-    .query(() => ({
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-    })),
-
   editor: createTRPCRouter({
     create: baseProcedure
       .mutation(async ({ ctx }) => {
@@ -103,30 +94,6 @@ export const appRouter = createTRPCRouter({
         if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' })
         return row
       }),
-
-    append: baseProcedure
-      .input(z.object({
-        text: z.string().min(1),
-        role: z.enum(['user', 'assistant']),
-        chatId: z.string().min(1).optional(),
-      }))
-      .mutation(async ({ ctx, input }) => {
-        const row = await ctx.db
-          .insert(TChatMessage)
-          .values(input)
-          .returning()
-          .get()
-        if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' })
-        return row
-      }),
-
-    clear: baseProcedure
-      .input(z.object({ chatId: z.string().min(1) }))
-      .mutation(async ({ ctx, input }) => {
-        await ctx.db
-          .delete(TChatMessage)
-          .where(eq(TChatMessage.chatId, input.chatId))
-      }),
   }),
 
   ai: createTRPCRouter({
@@ -183,22 +150,6 @@ export const appRouter = createTRPCRouter({
         const meta = await ctx.files.meta(input.id)
         if (!meta) throw new TRPCError({ code: 'NOT_FOUND' })
         return { ...meta, url: await ctx.files.url(input.id) }
-      }),
-
-    list: baseProcedure
-      .query(async ({ ctx }) => {
-        const files = await ctx.files.list()
-        return await Promise.all(files.map(async file => ({
-          id: file.key,
-          url: await ctx.files.url(file.key),
-          mimeType: file.mimeType,
-        })))
-      }),
-
-    delete: baseProcedure
-      .input(z.object({ id: z.string().min(1) }))
-      .mutation(async ({ ctx, input }) => {
-        await ctx.files.delete(input.id)
       }),
   }),
 })

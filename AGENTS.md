@@ -75,21 +75,15 @@ architecture.
 All procedures use `baseProcedure` (public).
 
 ```text
-ping             query     'pong'
-health           query     status + timestamp
 editor.create    mutation  creates a content row
 editor.get       query     latest revision of a content id
 editor.update    mutation  upsert content JSON (new revision)
 chat.list        query     messages for a chatId
 chat.ask         mutation  persist user msg -> Workers AI reply (DeepSeek V4.1 Flash) -> persist
-chat.append      mutation  insert a raw message
-chat.clear       mutation  delete messages for a chatId
 ai.ask           mutation  Workers AI textgen (DeepSeek V4.1 Flash), persisted to ai_query
 ai.get           query     persisted ai_query row
 files.create     mutation  upload (FormData, max 10MB)
 files.get        query     file meta + signed URL
-files.list       query     list files
-files.delete     mutation  delete file
 ```
 
 ---

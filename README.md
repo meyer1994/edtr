@@ -19,21 +19,15 @@ toolbar or dropped/pasted into the editor, and media blocks are resizable.
 All procedures are public.
 
 ```text
-ping              query
-health            query
 editor.create     mutation  new document
 editor.get        query     latest revision
 editor.update     mutation  save a new revision
 chat.list         query
 chat.ask          mutation  Workers AI chat reply
-chat.append       mutation
-chat.clear        mutation
 ai.ask            mutation  Workers AI one-shot prompt
 ai.get            query
 files.create      mutation  upload (FormData, max 10MB)
 files.get         query     metadata + signed URL
-files.list        query
-files.delete      mutation
 ```
 
 ## Development
