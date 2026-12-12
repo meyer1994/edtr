@@ -25,11 +25,14 @@
       "url": "https://gitmcp.io/vueuse/vueuse"
     },
     "playwright": {
-      "command": "pnpx",
+      "command": "docker",
       "args": [
-        "@playwright/mcp@latest",
-        "--browser",
-        "firefox"
+        "run",
+        "-i",
+        "--rm",
+        "--init",
+        "--network=host",
+        "mcr.microsoft.com/playwright/mcp"
       ]
     }
   }

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/vue-3'
+import JResizeHandles from './JResizeHandles.vue'
 
 const { $trpc } = useNuxtApp()
 const props = defineProps<NodeViewProps>()
-const { el, style, onResizeStart } = useNodeResize(props)
+const { el, size, style, resizing, onResizeStart } = useNodeResize(props)
 
 const { data, status } = useAsyncData(`image-${props.node.attrs.imageId}`,
   async () => await $trpc.files.get.query({ id: props.node.attrs.imageId }))
@@ -15,7 +16,7 @@ const { data, status } = useAsyncData(`image-${props.node.attrs.imageId}`,
     <div
       v-if="status === 'success' && data"
       ref="el"
-      class="relative inline-block max-w-full"
+      class="group relative inline-block max-w-full"
       :style="style"
     >
       <NuxtImg
@@ -25,11 +26,11 @@ const { data, status } = useAsyncData(`image-${props.node.attrs.imageId}`,
         :title="`${data.key} (${data.size} bytes)`"
         class="w-full m-0"
       />
-      <div
-        v-if="selected"
-        class="absolute right-0 bottom-0 size-3 bg-primary cursor-se-resize"
-        contenteditable="false"
-        @pointerdown.prevent="onResizeStart"
+      <JResizeHandles
+        :selected="selected"
+        :resizing="resizing"
+        :size="size"
+        @start="onResizeStart"
       />
     </div>
   </NodeViewWrapper>

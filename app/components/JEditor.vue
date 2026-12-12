@@ -194,6 +194,7 @@ const aicommands: EditorSuggestionMenuItem[][] = [
     v-slot="{ editor }"
     v-model="model"
     content-type="json"
+    :image="false"
     placeholder="/ for commands, ! for ai"
     :ui="{ content: 'py-4' }"
     :extensions="extensions"
