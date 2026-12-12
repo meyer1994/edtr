@@ -15,5 +15,6 @@ export default defineNuxtPlugin(() => {
       }),
     ],
   })
+
   return { provide: { trpc } }
 })
